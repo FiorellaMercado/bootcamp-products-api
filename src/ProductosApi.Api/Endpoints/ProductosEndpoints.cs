@@ -8,6 +8,7 @@ using ProductosApi.Application.Productos.Queries;
 using ProductosApi.Application.Productos.Commands.AgregarProducto;
 using ProductosApi.Application.Productos;
 using ProductosApi.Application.Productos.Commands.ActualizarProducto;
+using ProductosApi.Application.Productos.Commands.EliminarProducto;
 
 public static class ProductosEndpoints
 {
@@ -55,9 +56,9 @@ public static class ProductosEndpoints
             return TypedResults.Ok(await sender.Send(new ActualizarProductoCommand(id, body.Nombre), ct));
         }).ProducesProblem(StatusCodes.Status404NotFound);
 
-        grupo.MapDelete("/{id}", (int id, IProductoService servicio)=>{
+        grupo.MapDelete("/{id}", async (int id, ISender sender, CancellationToken ct)=>{
             
-            servicio.Eliminar(id);
+            await sender.Send(new EliminarProductoCommand(id),ct);
             return TypedResults.NoContent();
         }).ProducesProblem(StatusCodes.Status404NotFound);
 
