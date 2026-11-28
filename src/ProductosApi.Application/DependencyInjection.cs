@@ -1,6 +1,8 @@
 using Microsoft.Extensions.DependencyInjection;
 using ProductosApi.Application.Abstractions.Messaging;
 using ProductosApi.Application.Messaging;
+using FluentValidation;
+using ProductosApi.Application.Behaviors;
 
 namespace ProductosApi.Application;
 
@@ -20,7 +22,8 @@ public static class DependencyInjection
                 .Select(i => (Service: i, Implementation: t)));
         foreach (var (service, implementation) in handlers)
             services.AddScoped(service, implementation);
-
+        services.AddScoped(typeof(IPipelineBehavior<,>), typeof(ValidationBehavior<,>));
+        services.AddValidatorsFromAssembly(assembly, includeInternalTypes: true);
         return services;
     }
 }

@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using ProductosApi.Application.Common;
+using FluentValidation;
 
 namespace ProductosApi.ExceptionHandling;
 
@@ -11,6 +12,13 @@ public sealed class GlobalExceptionHandler(IProblemDetailsService problemDetails
     {
         ProblemDetails problem = exception switch
         {
+            ValidationException ve => new HttpValidationProblemDetails(
+                ve.Errors.GroupBy(e => e.PropertyName)
+                .ToDictionary(g => g.Key, g => g.Select(e => e.ErrorMessage).ToArray()))
+            {
+                Status = StatusCodes.Status400BadRequest,
+                Title = "Datos invalidos"
+            },
             BadHttpRequestException bad => new ProblemDetails
             {
                 Status = bad.StatusCode,

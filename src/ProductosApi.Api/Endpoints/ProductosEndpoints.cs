@@ -27,34 +27,17 @@ public static class ProductosEndpoints
         }).WithName("ObtenerProducto")
         .ProducesProblem(StatusCodes.Status404NotFound);
 
-        grupo.MapPost("/", async Task<Results<CreatedAtRoute<ProductoResponse>,ValidationProblem>> (AgregarProductoCommand command, ISender sender, CancellationToken ct) =>
+        grupo.MapPost("/", async (AgregarProductoCommand command, ISender sender, CancellationToken ct) =>
         {
-            if (string.IsNullOrWhiteSpace(command.Nombre))
-            {
-                return TypedResults.ValidationProblem( new Dictionary<string, string[]>
-                {
-                    {"nombre", new[]{"El nombre del producto es obligatorio"}}
-                });
-            }
-            
-
-            
-            ProductoResponse productoAgregado = await sender.Send(command, ct);
-            return TypedResults.CreatedAtRoute(productoAgregado,"ObtenerProducto", new {id= productoAgregado.Id});
+            var producto = await sender.Send(command, ct);
+            return TypedResults.CreatedAtRoute(producto,"ObtenerProducto", new {id= producto.Id});
         });
 
-        grupo.MapPut("/{id}", async Task<Results<Ok<ProductoResponse>, ValidationProblem>> (int id, ProductoBody body, ISender sender, CancellationToken ct) =>
+        grupo.MapPut("/{id}", async (int id, ProductoBody body, ISender sender, CancellationToken ct) =>
         {
-            if (string.IsNullOrWhiteSpace(body.Nombre))
-            {
-                return TypedResults.ValidationProblem(new Dictionary<string, string[]>
-                {
-                    { "nombre", new[] { "El nombre del producto es obligatorio" } }
-                });
-            }
-
             return TypedResults.Ok(await sender.Send(new ActualizarProductoCommand(id, body.Nombre), ct));
-        }).ProducesProblem(StatusCodes.Status404NotFound);
+        }).ProducesValidationProblem()
+        .ProducesProblem(StatusCodes.Status404NotFound);
 
         grupo.MapDelete("/{id}", async (int id, ISender sender, CancellationToken ct)=>{
             
