@@ -22,6 +22,8 @@ public static class DependencyInjection
                 .Select(i => (Service: i, Implementation: t)));
         foreach (var (service, implementation) in handlers)
             services.AddScoped(service, implementation);
+                services.AddScoped(typeof(IPipelineBehavior<,>), typeof(LoggingBehavior<,>));
+        services.AddScoped(typeof(IPipelineBehavior<,>), typeof(ValidationBehavior<,>));
         services.AddScoped(typeof(IPipelineBehavior<,>), typeof(ValidationBehavior<,>));
         services.AddValidatorsFromAssembly(assembly, includeInternalTypes: true);
         return services;
