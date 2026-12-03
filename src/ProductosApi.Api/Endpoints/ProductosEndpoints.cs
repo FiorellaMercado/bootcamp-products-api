@@ -9,6 +9,7 @@ using ProductosApi.Application.Productos.Commands.AgregarProducto;
 using ProductosApi.Application.Productos;
 using ProductosApi.Application.Productos.Commands.ActualizarProducto;
 using ProductosApi.Application.Productos.Commands.EliminarProducto;
+using ProductosApi.Application.Productos.Commands.ActualizarParcialProducto;
 
 public static class ProductosEndpoints
 {
@@ -36,6 +37,11 @@ public static class ProductosEndpoints
         grupo.MapPut("/{id}", async (int id, ProductoBody body, ISender sender, CancellationToken ct) =>
         {
             return TypedResults.Ok(await sender.Send(new ActualizarProductoCommand(id, body.Nombre, body.Stock), ct));
+        }).ProducesValidationProblem()
+        .ProducesProblem(StatusCodes.Status404NotFound);
+
+        grupo.MapPatch("/{id}", async (int id, ProductoParcialBody body, ISender sender, CancellationToken ct) =>{
+            return TypedResults.Ok(await sender.Send(new ActualizarParcialProductoCommand(id, body.Nombre, body.Stock), ct));
         }).ProducesValidationProblem()
         .ProducesProblem(StatusCodes.Status404NotFound);
 
