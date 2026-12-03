@@ -1,2 +1,2 @@
 namespace ProductosApi.Models;
-record ProductoBody(string Nombre);
+record ProductoBody(string Nombre, int Stock);

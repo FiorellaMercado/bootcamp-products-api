@@ -10,7 +10,7 @@ internal sealed class AgregarProductoCommandHandler(
 {
     public async Task<ProductoResponse> Handle(AgregarProductoCommand command, CancellationToken ct)
     {
-        var producto = new Producto { Nombre = command.Nombre };
+        var producto = new Producto { Nombre = command.Nombre, Stock = command.Stock};
         repository.Agregar(producto);
         await unitOfWork.SaveChangesAsync(ct);
 

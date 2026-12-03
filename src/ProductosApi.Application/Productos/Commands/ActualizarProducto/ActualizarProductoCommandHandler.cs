@@ -15,6 +15,7 @@ internal sealed class ActualizarProductoCommandHandler(
         ?? throw NotFoundException.Producto(command.Id);
 
         producto.Nombre= command.Nombre;
+        producto.Stock = command.Stock;
         await unitOfWork.SaveChangesAsync(ct);
 
         return producto.ToResponse();

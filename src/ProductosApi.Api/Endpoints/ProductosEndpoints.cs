@@ -35,7 +35,7 @@ public static class ProductosEndpoints
 
         grupo.MapPut("/{id}", async (int id, ProductoBody body, ISender sender, CancellationToken ct) =>
         {
-            return TypedResults.Ok(await sender.Send(new ActualizarProductoCommand(id, body.Nombre), ct));
+            return TypedResults.Ok(await sender.Send(new ActualizarProductoCommand(id, body.Nombre, body.Stock), ct));
         }).ProducesValidationProblem()
         .ProducesProblem(StatusCodes.Status404NotFound);
 

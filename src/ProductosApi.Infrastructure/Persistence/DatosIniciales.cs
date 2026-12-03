@@ -9,8 +9,8 @@ internal static class DatosIniciales
         if (db.Productos.Any()) return;
 
         db.Productos.AddRange(
-            new Producto {Nombre = "Teclado"},
-            new Producto {Nombre = "Mouse"}
+            new Producto {Nombre = "Teclado", Stock = 10},
+            new Producto {Nombre = "Mouse", Stock = 20}
         );
         db.SaveChanges();  
     }
