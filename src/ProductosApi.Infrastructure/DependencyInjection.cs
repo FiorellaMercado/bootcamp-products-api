@@ -1,8 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using ProductosApi.Application.Abstractions;
 using ProductosApi.Infrastructure.Persistence;
-using ProductosApi.Infrastructure.Services;
 using ProductosApi.Application.Abstractions.Data;
 using ProductosApi.Infrastructure.ReadModels;
 using ProductosApi.Domain.Productos;
@@ -19,10 +17,7 @@ public static class DependencyInjection
         //Escritura
         services.AddScoped<IUnitOfWork>(sp => sp.GetRequiredService<ProductosDbContext>());
         services.AddScoped<IProductoRepository, ProductoRepository>();
-        
-        
-        services.AddScoped<IProductoService, ProductoService>();
-        
+                
         //Lectura
         services.AddScoped<IProductosReadStore, ProductosReadStore>();
         return services;
