@@ -1,11 +1,13 @@
 using FluentValidation;
+using Microsoft.Extensions.Options;
 
 namespace ProductosApi.Application.Productos.Commands.ActualizarParcialProducto;
 
 internal sealed class ActualizarParcialProductoCommandValidator : AbstractValidator<ActualizarParcialProductoCommand>
 {
-    public ActualizarParcialProductoCommandValidator()
+    public ActualizarParcialProductoCommandValidator(IOptions<ProductSettings> settings)
     {
+        var stockMinimo = settings.Value.MinimumStock;
         RuleFor(x => x.Id).GreaterThan(0).WithMessage("El id debe ser mayor que 0");
 
         // Un PATCH vacio. al menos un campo.
@@ -21,7 +23,10 @@ internal sealed class ActualizarParcialProductoCommandValidator : AbstractValida
             .When(x => x.Nombre is not null);
 
         RuleFor(x => x.Stock)
+            .Cascade(CascadeMode.Stop)
             .GreaterThanOrEqualTo(0).WithMessage("El stock no puede ser negativo")
+            .GreaterThanOrEqualTo(stockMinimo)
+                .WithMessage($"El stock no puede ser menor al mínimo ({stockMinimo})")
             .When(x => x.Stock is not null);
     }
 }
