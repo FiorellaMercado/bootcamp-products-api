@@ -14,7 +14,7 @@ builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.Configure<ProductSettings>(                       // <- nuevo
     builder.Configuration.GetSection(ProductSettings.SectionName));
 builder.Services.AddApplication();
-builder.Services.AddInfrastructure();
+builder.Services.AddInfrastructure(builder.Configuration);
 
 var app = builder.Build();
 

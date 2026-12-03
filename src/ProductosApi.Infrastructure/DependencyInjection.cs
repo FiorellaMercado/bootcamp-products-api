@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using ProductosApi.Infrastructure.Persistence;
 using ProductosApi.Application.Abstractions.Data;
@@ -11,9 +12,12 @@ namespace ProductosApi.Infrastructure;
 
 public static class DependencyInjection
 {
-    public static IServiceCollection AddInfrastructure(this IServiceCollection services, string databaseName = "ProductosDb")
+    public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
     {
-        services.AddDbContext<ProductosDbContext>(options => options.UseInMemoryDatabase(databaseName));
+        var connectionString = configuration.GetConnectionString("BootcampDb")
+            ?? throw new InvalidOperationException("Falta la cadena de conexión 'ConnectionStrings:BootcampDb'.");
+        
+        services.AddDbContext<ProductosDbContext>(options => options.UseNpgsql(connectionString));
         //Escritura
         services.AddScoped<IUnitOfWork>(sp => sp.GetRequiredService<ProductosDbContext>());
         services.AddScoped<IProductoRepository, ProductoRepository>();
