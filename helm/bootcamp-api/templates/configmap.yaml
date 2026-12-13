@@ -9,7 +9,9 @@ metadata:
 data:
   ASPNETCORE_ENVIRONMENT: {{ .Values.configMap.aspnetcoreEnvironment | quote }}
   ASPNETCORE_HTTP_PORTS: {{ .Values.configMap.aspnetcoreHttpPorts | quote }}
-  Logging__LogLevel__Default: {{ .Values.configMap.loggingDefault | quote }}
-  Logging__LogLevel__Microsoft.AspNetCore: {{ .Values.configMap.loggingMicrosoftAspNetCore | quote }}
-  ProductSettings__MinimumStock: {{ .Values.configMap.minimumStock | quote }}
+  Serilog__MinimumLevel__Default: {{ .Values.configMap.serilogDefault | quote }}
+  Serilog__MinimumLevel__Override__Microsoft.AspNetCore: {{ .Values.configMap.serilogMicrosoftAspNetCore | quote }}
+  Seq__ServerUrl: {{ .Values.configMap.seqServerUrl | quote }}
+  ProductSettings__MinimumStock: {{ .Values.configMap.minimumStock | quote }} #helm lo pone aqui,
+                                                                              # luego el deployment lo carga como variable de entono
 

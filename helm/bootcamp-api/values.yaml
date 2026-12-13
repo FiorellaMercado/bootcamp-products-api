@@ -2,7 +2,7 @@ replicaCount: 3
 
 image:
   repository: 5782917/productos-api
-  tag: "1.0"
+  tag: "1.1"
   pullPolicy: IfNotPresent
 
 service:
@@ -16,9 +16,10 @@ configMap:
   name: bootcamp-api-config
   aspnetcoreEnvironment: Development
   aspnetcoreHttpPorts: "9090"
-  loggingDefault: Information
-  loggingMicrosoftAspNetCore: Warning
-  minimumStock: "1"
+  serilogDefault: Information
+  serilogMicrosoftAspNetCore: Warning
+  seqServerUrl: "http://seq.logging.svc.cluster.local:5341"
+  minimumStock: "1" #valor minimo de stock
 
 # El Deployment siempre referencia este nombre. De forma predeterminada, el
 # Secret se crea fuera de Helm para no versionar credenciales.
