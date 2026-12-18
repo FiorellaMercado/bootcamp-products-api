@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging;
 using ProductosApi.Application.Abstractions.Messaging;
 using ProductosApi.Application.Common;
 using ProductosApi.Domain.Productos;
@@ -6,7 +7,8 @@ namespace ProductosApi.Application.Productos.Commands.ActualizarParcialProducto;
 
 internal sealed class ActualizarParcialProductoCommandHandler(
     IProductoRepository repository,
-    IUnitOfWork unitOfWork
+    IUnitOfWork unitOfWork,
+    ILogger<ActualizarParcialProductoCommandHandler> logger
 ) : ICommandHandler<ActualizarParcialProductoCommand, ProductoResponse>
 {
     public async Task<ProductoResponse> Handle(ActualizarParcialProductoCommand command, CancellationToken ct)
@@ -22,6 +24,8 @@ internal sealed class ActualizarParcialProductoCommandHandler(
             producto.Stock = command.Stock.Value;
 
         await unitOfWork.SaveChangesAsync(ct);
+
+        logger.LogInformation("Producto actualizado parcialmente {ProductoId}", producto.Id);
 
         return producto.ToResponse();
     }

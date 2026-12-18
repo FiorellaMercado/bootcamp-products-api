@@ -1,6 +1,8 @@
 using System.Diagnostics;
+using FluentValidation;
 using Microsoft.Extensions.Logging;
 using ProductosApi.Application.Abstractions.Messaging;
+using ProductosApi.Application.Common;
 
 namespace ProductosApi.Application.Behaviors;
 
@@ -19,9 +21,17 @@ internal sealed class LoggingBehavior<TRequest, TResponse>(ILogger<LoggingBehavi
             logger.LogInformation("{Request} completado en {Ms:N1} ms", nombre, Stopwatch.GetElapsedTime(inicio).TotalMilliseconds);
             return response;
         }
-        catch (Exception ex)
+        catch (ValidationException ex)
         {
-            logger.LogWarning("{Request} fallo en {Ms:N1} ms: {Error}", nombre, Stopwatch.GetElapsedTime(inicio).TotalMilliseconds, ex.Message);
+            logger.LogWarning("{Request} rechazado por validación en {Ms:N1} ms: {Errores}",
+                nombre, Stopwatch.GetElapsedTime(inicio).TotalMilliseconds,
+                ex.Errors.Select(e => e.ErrorMessage).ToArray());
+            throw;
+        }
+        catch (NotFoundException ex)
+        {
+            logger.LogWarning("{Request} no encontró el recurso en {Ms:N1} ms: {Detalle}",
+                nombre, Stopwatch.GetElapsedTime(inicio).TotalMilliseconds, ex.Message);
             throw;
         }
     }
