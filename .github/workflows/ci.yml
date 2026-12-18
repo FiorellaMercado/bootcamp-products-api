@@ -47,7 +47,7 @@ jobs:
             ${{ secrets.DOCKERHUB_USERNAME }}/productos-api:${{ github.sha }}
             ${{ secrets.DOCKERHUB_USERNAME }}/productos-api:latest
   
-    deploy:
+  deploy:
     name: CD - Despliegue simulado con Helm
     needs: docker
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
