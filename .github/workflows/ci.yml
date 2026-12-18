@@ -46,3 +46,31 @@ jobs:
           tags: |
             ${{ secrets.DOCKERHUB_USERNAME }}/productos-api:${{ github.sha }}
             ${{ secrets.DOCKERHUB_USERNAME }}/productos-api:latest
+  
+    deploy:
+    name: CD - Despliegue simulado con Helm
+    needs: docker
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v4
+
+      - name: Instalar Helm
+        uses: azure/setup-helm@v4
+
+      - name: Validar el chart
+        run: helm lint helm/bootcamp-api
+
+      - name: Renderizar los manifiestos con la imagen recién publicada
+        run: >
+          helm template bootcamp-api helm/bootcamp-api
+          --set image.repository=${{ secrets.DOCKERHUB_USERNAME }}/productos-api
+          --set image.tag=${{ github.sha }}
+          > manifiestos-renderizados.yaml
+
+      - name: Guardar los manifiestos como artefacto
+        uses: actions/upload-artifact@v4
+        with:
+          name: manifiestos-renderizados
+          path: manifiestos-renderizados.yaml
