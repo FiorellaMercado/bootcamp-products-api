@@ -1,25 +1,22 @@
-name: CI
-
-on:
-  push:
-    branches: [main]
-  pull_request:
-    branches: [main]
-
-jobs:
-  build:
+  docker:
+    needs: build
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
     runs-on: ubuntu-latest
     steps:
       - name: Descargar el código
         uses: actions/checkout@v4
 
-      - name: Instalar .NET 10
-        uses: actions/setup-dotnet@v4
+      - name: Login en Docker Hub
+        uses: docker/login-action@v3
         with:
-          dotnet-version: '10.0.x'
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
 
-      - name: Restore
-        run: dotnet restore ProductosApi.sln
-
-      - name: Build
-        run: dotnet build ProductosApi.sln -c Release --no-restore
+      - name: Construir y subir la imagen
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: |
+            ${{ secrets.DOCKERHUB_USERNAME }}/productos-api:${{ github.sha }}
+            ${{ secrets.DOCKERHUB_USERNAME }}/productos-api:latest
