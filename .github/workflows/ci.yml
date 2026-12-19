@@ -1,4 +1,4 @@
-name: CI
+name: CI-CD
 
 on:
   push:
@@ -46,8 +46,8 @@ jobs:
           tags: |
             ${{ secrets.DOCKERHUB_USERNAME }}/productos-api:${{ github.sha }}
             ${{ secrets.DOCKERHUB_USERNAME }}/productos-api:latest
-  
-  deploy:
+
+  deploy-simulado:
     name: CD - Despliegue simulado con Helm
     needs: docker
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
@@ -74,3 +74,21 @@ jobs:
         with:
           name: manifiestos-renderizados
           path: manifiestos-renderizados.yaml
+
+  deploy-local:
+    name: CD - Despliegue real en Minikube (runner local)
+    needs: docker
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: self-hosted
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v4
+
+      - name: Validar el chart
+        run: helm lint helm/bootcamp-api
+
+      - name: Desplegar en Minikube
+        run: helm upgrade --install bootcamp-api ./helm/bootcamp-api --namespace bootcamp --set-string image.repository=${{ secrets.DOCKERHUB_USERNAME }}/productos-api --set-string image.tag=${{ github.sha }} --set-string configMap.minimumStock=5 --set-string configMap.seqServerUrl=http://seq.logging.svc.cluster.local:5341 --wait --timeout 3m
+
+      - name: Verificar los pods
+        run: kubectl get pods -n bootcamp
