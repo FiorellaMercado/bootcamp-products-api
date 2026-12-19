@@ -88,7 +88,7 @@ jobs:
         run: helm lint helm/bootcamp-api
 
       - name: Desplegar en Minikube
-        run: helm upgrade --install bootcamp-api ./helm/bootcamp-api --namespace bootcamp --set-string image.repository=${{ secrets.DOCKERHUB_USERNAME }}/productos-api --set-string image.tag=${{ github.sha }} --set-string configMap.minimumStock=5 --set-string configMap.seqServerUrl=http://seq.logging.svc.cluster.local:5341 --wait --timeout 3m
+        run: helm upgrade --install bootcamp-api ./helm/bootcamp-api --namespace bootcamp --set-string image.repository=${{ secrets.DOCKERHUB_USERNAME }}/productos-api --set-string image.tag=${{ github.sha }} --set-string configMap.minimumStock=1 --set-string configMap.seqServerUrl=http://seq.logging.svc.cluster.local:5341 --wait --timeout 3m
 
       - name: Verificar los pods
         run: kubectl get pods -n bootcamp
