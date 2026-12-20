@@ -1,6 +1,6 @@
 @host = http://localhost:5097
 
-GET {{host}}/productos
+GET {{host}}/api/v1/productos
 Accept: application/json
 
 ###
