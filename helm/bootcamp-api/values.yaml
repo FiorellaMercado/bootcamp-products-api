@@ -2,8 +2,8 @@ replicaCount: 3
 
 image:
   repository: 5782917/productos-api
-  tag: "1.1"
-  pullPolicy: IfNotPresent
+  tag: "latest"
+  pullPolicy: Always
 
 service:
   type: ClusterIP
